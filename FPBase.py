@@ -35,10 +35,10 @@ def LP_select_songs():
 
     # Creating LP constraints
     total_included = pulp.lpSum(vars)
-    include.addConstraint(total_included <= PLAYLIST_LENGTH)
+    include.addConstraint(total_included == PLAYLIST_LENGTH)
 
     # Setting LP objective
-    total_score = pulp.lpSum(var.name[-1] * var for var in vars)
+    total_score = pulp.lpSum(int(var.name[-1]) * var for var in vars)
     include.setObjective(total_score)
 
     # Solves which songs to include from given data and writes playlist to a file
@@ -117,8 +117,8 @@ def LP_order_songs_avg_score2():
     sequence.setObjective(min_average)
 
     # Solves the order of songs and writes to a file
-    #status = sequence.solve()
-    status = sequence.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
+    status = sequence.solve()
+    #status = sequence.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
     print("Total Average: "+str(pulp.value(average_score)))
     with open(Path(__file__).parent / "maximize_average_order.txt", "w") as solution:
         for x in range(len(inputs)):
@@ -200,6 +200,6 @@ def LP_order_songs_avg_score3():
 
 
 
-
-#LP_order_songs_avg_score2()
-LP_order_songs_avg_score3()
+LP_select_songs()
+LP_order_songs_avg_score2()
+#LP_order_songs_avg_score3()
