@@ -1,37 +1,108 @@
-
-
-
+import pandas as pd
 import pulp
 from pathlib import Path
 
 def read_input1(in_file):
-    return
+    df = pd.read_excel(in_file)
+
+    needed_data = df[["Song 1 Title (& artist)", "Song 1 Rating",
+                    "Song 2 Title (& artist)", "Song 2 Rating",
+                    "Song 3 Title (& artist)", "Song 3 Rating",
+                    "Song 4 Title (& artist)", "Song 4 Rating",
+                    "Song 5 Title (& artist)", "Song 5 Rating"]]
+
+    songs = []
+    for row in needed_data.values:
+        for i in range(0, 5):
+            song_parts = []
+
+            song_info = row[2*i]
+            if "/" in song_info:
+                song_title, song_artist = [s.strip() for s in song_info.split("/")]
+            elif "-" in song_info:
+                if "ti-as" in song_info.lower():
+                    song_title = "Ce Ti-as Face (Selecta)"
+                    song_artist = "Anda Adam"
+                else:
+                    song_title, song_artist = [s.strip() for s in song_info.split("-")]
+            elif "(" in song_info:
+                if "bam bam" not in song_info.lower():
+                    if "(Reprise)" in song_info:
+                        song_title = "Wait for Me (Reprise)"
+                        song_artist = "Hadestown Original Broadway Company"
+                    else:
+                        song_title, song_artist = [s.strip() for s in song_info.split("(")]
+                        if song_info.rstrip()[-1] == ")":    #### In case parentheses are not the last character
+                            song_artist = song_artist[:-1].strip()
+            elif " by " in song_info:
+                song_title, song_artist = [s.strip() for s in song_info.split(" by ")]
+            elif "|" in song_info:
+                song_title, song_artist = [s.strip() for s in song_info.split("|")]
+            elif "NHH Ye" == song_info.strip():
+                song_title = "NHH"
+                song_artist = "Ye"
+            elif "Dancing on My Own" in song_info:
+                song_title = "Dancing on My Own"
+                song_artist = "Calum Scott"
+            elif "gonna find another" in song_info:
+                song_title = "I'm Gonna Find Another You"
+                song_artist = "John Mayer"
+            elif "Housewife" in song_info:
+                song_title = "Housewife"
+                song_artist = "Tate McRae"
+            elif "Nostalgia" in song_info:
+                song_title = "Nostalgia"
+                song_artist = "Tate McRae"
+            elif "All I Ask" in song_info:
+                song_title = "All I Ask"
+                song_artist = "Adele"
+            elif "Sky" in song_info:
+                song_title = "Sky"
+                song_artist = "Playboi Carti"
+            elif "B.O.A.T" in song_info:
+                song_title = "B.O.A.T."
+                song_artist = "Camila Cabello"
+            elif "4 u" in song_info:
+                song_title = "Good 4 U"
+                song_artist = "Olivia Rodrigo"
+            elif "happier" in song_info:
+                song_title = "Happier"
+                song_artist = "Olivia Rodrigo"
+            elif "traitor" in song_info:
+                song_title = "Traitor"
+                song_artist = "Olivia Rodrigo"
+            elif "vampire" in song_info:
+                song_title = "Vampire"
+                song_artist = "Olivia Rodrigo"
+            else:
+                print(song_info)
+                song_title = "UNKNOWN"
+                song_artist = "UNKNOWN"
+
+            song_parts.append(song_title)
+            song_parts.append(song_artist)
+            song_score = row[2*i+1]
+            song_parts.append(song_score)
+
+            songs.append(song_parts)
+    return songs
 
 def LP_select_songs():
     """ FIRST LP: INCLUSION
     
         Chooses a given number of songs that maximizes satisfaction from given data
     """
-    input_fname = ""
-    #read_input1(input_fname)
-    PLAYLIST_LENGTH = 4
-
-    # TEST DATA
-    # Format any additional data with <songname>_<artist>_<score>
-    test_data = [("The Spinning Continuous", "The Olivia Tremor Control",4),
-                 ("Two-Headed Boy", "Neutral Milk Hotel", 5),
-                 ("YAMAPIKARYA!!!", "Zhnoi", 2),
-                 ("Tusk", "Fleetwood Mac", 4),
-                 ("Hazel", "Far Apart", 4),
-                 ("half enough", "key vs. locket", 3)]
+    input_fname = "CSCI-2907 Music Optimization Survey (Responses).xlsx"
+    data = read_input1(input_fname)
+    PLAYLIST_LENGTH = 15
 
     # LP definition
     include = pulp.LpProblem("include", pulp.LpMaximize)
 
     # Creating LP variables
     vars = []
-    for var in range(len(test_data)):
-        vars.append(include.add_variable(test_data[var][0]+"$"+test_data[var][1]+"$"+str(test_data[var][2]), cat=pulp.LpBinary))
+    for var in range(len(data)):
+        vars.append(include.add_variable(data[var][0]+"$"+data[var][1]+"$"+str(data[var][2]), cat=pulp.LpBinary))
 
     # Creating LP constraints
     total_included = pulp.lpSum(vars)
@@ -42,8 +113,8 @@ def LP_select_songs():
     include.setObjective(total_score)
 
     # Solves which songs to include from given data and writes playlist to a file
-    status1 = include.solve()
-    #status1 = include.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
+    #status1 = include.solve()
+    status1 = include.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
     with open(Path(__file__).parent / "included_songs.txt", "w") as solution:
         for var in vars:
             if var.varValue == 1:
@@ -98,7 +169,6 @@ def LP_order_songs_avg_score2():
             positions +=vars[y][x]
         sequence.addConstraint(positions == 1)
     ## Identify consecutive songs
-    average_score = 0
     for x in range(len(inputs)-1):
         for a in range(len(inputs)):
             for b in range(len(inputs)):
@@ -117,9 +187,9 @@ def LP_order_songs_avg_score2():
     sequence.setObjective(min_average)
 
     # Solves the order of songs and writes to a file
-    status = sequence.solve()
-    #status = sequence.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
-    print("Total Average: "+str(pulp.value(average_score)))
+    #status = sequence.solve()
+    status = sequence.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
+    print("Total Average: "+str(pulp.value(min_average)))
     with open(Path(__file__).parent / "maximize_average_order.txt", "w") as solution:
         for x in range(len(inputs)):
             for a in range(len(inputs)):
@@ -165,7 +235,6 @@ def LP_order_songs_avg_score3():
             positions +=vars[y][x]
         sequence.addConstraint(positions == 1)
     ## Identify consecutive songs
-    average_score = 0
     for x in range(len(inputs)-2):
         for a in range(len(inputs)):
             for b in range(len(inputs)):
@@ -188,7 +257,7 @@ def LP_order_songs_avg_score3():
     # Solves the order of songs and writes to a file
     #status = sequence.solve()
     status = sequence.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
-    print("Total Average: "+str(pulp.value(average_score)))
+    print("Total Average: "+str(pulp.value(min_average)))
     with open(Path(__file__).parent / "maximize_average_order.txt", "w") as solution:
         for x in range(len(inputs)):
             for a in range(len(inputs)):
