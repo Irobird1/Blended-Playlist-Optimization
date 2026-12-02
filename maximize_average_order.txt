@@ -1,22 +1,21 @@
-Step_into_christmas$elton_john$5
-Wish$Diplo_&_Trippie_Redd$5
-Savior_Complex$Phoebe_Bridgers$5
-something_in_the_orange$zach_bryan$5
-Santa_Tell_Me$Ariana_Grande$5
-locked_out_of_heaven$bruno_mars$5
-Stronger$Kanye_West$5
-everybody_wants_to_rule_the_world$tears_for_fears$5
-Represent$Nas$5
-self_aware$temper_city$5
-Telephones$Vacations$5
-the_night_we_met$lord_huron$5
-The_stranger_song$Leonard_Cohen$5
-The_yellow_jacket$Shaun_Martin$5
-driver's_license$Olivia_Rodrigo$5
-Reflections$The_Neighbourhood$5
-smells_like_teen_spirit$nirvana$5
-still_think_about_you$a_boogie_wit_da_hoodie$5
-The_Sharpest_Lives$My_Chemical_Romance$5
-Traitor$Olivia_Rodrigo$5
-worst_way$riley_green$5
-Sailor_Song$Gigi_Perez$5
+Savior_Complex_$Phoebe_Bridgers$5$Indie Folk
+Love_Takes_Miles_$Cameron_Winters$5$Soft Rock
+The_Spinning_Continuous_$The_Olivia_Tremor_Control$5$Space Rock Revival
+The_yellow_jacket$Shaun_Martin$5$Jazz Fusion
+Represent_$Nas$5$Boom Bap
+Wish_$Diplo_&_Trippie_Redd$5$Alternative R&B
+Stronger$Kanye_West$5$Pop Rap
+driver's_license_$Olivia_Rodrigo$5$Alt-Pop
+Telephones_$Vacations$5$Dream Pop
+Sailor_Song$Gigi_Perez$5$Indie Folk
+Marvin's_Room$Drake$5$Alternative R&B
+Moth_to_a_Flame_$The_Weeknd$5$Synthpop
+Nostalgia_$Tate_McRae$5$Pop
+good_4_u$Olivia_Rodrigo$5$Pop Rock
+The_stranger_song_$Leonard_Cohen$5$Contemporary Folk
+Love_Sosa_$Chief_Keef$5$Chicago Drill
+traitor$Olivia_Rodrigo$5$Singer-Songwriter
+The_Sharpest_Lives_$My_Chemical_Romance$5$Emo-Pop
+Over_My_Head$The_Fray$5$Pop Rock
+No_1_Party_Anthem_$the_Arctic_Monkeys$5$Piano Rock
+Let_It_Happen_$Tame_Impala$5$Psychedelic Pop
