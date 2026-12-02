@@ -98,7 +98,9 @@ def LP_select_songs(playlistLength):
     input_fname = "CSCI-2907 Music Optimization Survey (Responses).xlsx"
     data = read_input1(input_fname)
     PLAYLIST_LENGTH = playlistLength
-    ## TODO get proper information for songs and then make sure indexing is correct
+    ## TODO get proper information for songs and then make sure indexing is correct below
+    ## TODO as in make sure that the stuff below, when creating LP variables, properly includes it
+    ## TODO I think it worthwhile to keep happiness score so that we only retain 4s and 5s (can add as a constraint)
 
     # TEST DATA
     # Format any additional data with <songname>_<artist>_<score>
@@ -175,11 +177,10 @@ def LP_order_songs_share2():
     """
     inputs = read_input2(Path(__file__).parent / "included_songs_md.txt")
 
-    #reformats the descriptions back into lists from LP1
+    # Reformats the descriptors back into lists from LP1
     descriptors = []
     for a in range(len(inputs)):
         descriptors.append(set(inputs[a][2].split(",")))
-
 
     # LP definition
     sequence = pulp.LpProblem("sequence", pulp.LpMaximize)
@@ -196,12 +197,12 @@ def LP_order_songs_share2():
         vars.append(row)
     min_average = sequence.add_variable("min_avg", lowBound=None, cat=pulp.LpContinuous)
 
-    #BigM Setup work
-    BigM = 0
+    # Set BigM to be largest number of shared descriptors
+    BIG_M = 0
     for a in range(len(inputs)):
         for b in range(len(inputs)):
             if a != b:
-                BigM = max(BigM, len(descriptors[a] & descriptors[b])) #Big M on intersection of descriptor lists
+                BIG_M = max(BIG_M, len(descriptors[a] & descriptors[b]))
 
     # LP constraints and objective
     ## Each song must be chosen exactly once
@@ -217,7 +218,6 @@ def LP_order_songs_share2():
             positions +=vars[y][x]
         sequence.addConstraint(positions == 1)
     ## Identify consecutive songs
-    average_score = 0
     for x in range(len(inputs)-1):
         for a in range(len(inputs)):
             for b in range(len(inputs)):
@@ -232,23 +232,20 @@ def LP_order_songs_share2():
 
                     # shared = number of shared descriptors for each pair
                     shared = len(descriptors[a] & descriptors[b])
-                    # BigM:
-                    sequence.addConstraint(min_average <= shared + BigM * (1 - consecutive_pair))
+                    # BigM
+                    sequence.addConstraint(min_average <= shared + BIG_M * (1 - consecutive_pair))
     sequence.setObjective(min_average)
 
     # Solves the order of songs and writes to a file
-    status = sequence.solve()
-    #status = sequence.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
-    print("Total Average: "+str(pulp.value(average_score)))
+    #status = sequence.solve()
+    status = sequence.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
+    print("Total Average: "+str(pulp.value(min_average)))
     with open(Path(__file__).parent / "maximize_shared_order.txt", "w") as solution:
         for x in range(len(inputs)):
             for a in range(len(inputs)):
                 if vars[a][x].varValue == 1:
                     print(f"Position {x + 1}: {'$'.join(inputs[a])}")    # Use x + 1 to move from 0 to 1 index
                     solution.write(f"{inputs[a][0]}${inputs[a][1]}"+"\n")
-
-
-
 
 
 LP_select_songs(4)
