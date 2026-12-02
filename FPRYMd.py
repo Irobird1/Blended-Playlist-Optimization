@@ -3,94 +3,22 @@ import pulp
 from pathlib import Path
 
 def read_input1(in_file):
-    df = pd.read_excel(in_file)
-
-    needed_data = df[["Song 1 Title (& artist)", "Song 1 Rating",
-                    "Song 2 Title (& artist)", "Song 2 Rating",
-                    "Song 3 Title (& artist)", "Song 3 Rating",
-                    "Song 4 Title (& artist)", "Song 4 Rating",
-                    "Song 5 Title (& artist)", "Song 5 Rating"]]
-
+    df = pd.read_excel(in_file, sheet_name=1)
+    needed_data = df[["Song Name", "Artist", "Descriptors"]]
     songs = []
     for row in needed_data.values:
-        for i in range(0, 5):
-            song_parts = []
-
-            song_info = row[2*i]
-            error = False    #### FLAG IF INFORMATION NOT PARSED
-            if "/" in song_info:
-                song_title, song_artist = [s.strip() for s in song_info.split("/")]
-            elif "-" in song_info:
-                if "ti-as" in song_info.lower():
-                    song_title = "Ce Ti-as Face (Selecta)"
-                    song_artist = "Anda Adam"
-                else:
-                    song_title, song_artist = [s.strip() for s in song_info.split("-")]
-            elif "(" in song_info:
-                if "bam bam" not in song_info.lower():
-                    if "(Reprise)" in song_info:
-                        song_title = "Wait for Me (Reprise)"
-                        song_artist = "Hadestown Original Broadway Company"
-                    else:
-                        song_title, song_artist = [s.strip() for s in song_info.split("(")]
-                        if song_info.rstrip()[-1] == ")":    #### In case parentheses are not the last character
-                            song_artist = song_artist[:-1].strip()
-            elif " by " in song_info:
-                song_title, song_artist = [s.strip() for s in song_info.split(" by ")]
-            elif "|" in song_info:
-                song_title, song_artist = [s.strip() for s in song_info.split("|")]
-            elif "NHH Ye" == song_info.strip():
-                song_title = "NHH"
-                song_artist = "Ye"
-            elif "Dancing on My Own" in song_info:
-                song_title = "Dancing on My Own"
-                song_artist = "Calum Scott"
-            elif "gonna find another" in song_info:
-                song_title = "I'm Gonna Find Another You"
-                song_artist = "John Mayer"
-            elif "Housewife" in song_info:
-                song_title = "Housewife"
-                song_artist = "Tate McRae"
-            elif "Nostalgia" in song_info:
-                song_title = "Nostalgia"
-                song_artist = "Tate McRae"
-            elif "All I Ask" in song_info:
-                song_title = "All I Ask"
-                song_artist = "Adele"
-            elif "Sky" in song_info:
-                song_title = "Sky"
-                song_artist = "Playboi Carti"
-            elif "B.O.A.T" in song_info:
-                song_title = "B.O.A.T."
-                song_artist = "Camila Cabello"
-            elif "4 u" in song_info:
-                song_title = "Good 4 U"
-                song_artist = "Olivia Rodrigo"
-            elif "happier" in song_info:
-                song_title = "Happier"
-                song_artist = "Olivia Rodrigo"
-            elif "traitor" in song_info:
-                song_title = "Traitor"
-                song_artist = "Olivia Rodrigo"
-            elif "vampire" in song_info:
-                song_title = "Vampire"
-                song_artist = "Olivia Rodrigo"
-            else:
-                print(song_info)
-                song_title = "UNKNOWN"
-                song_artist = "UNKNOWN"
-                error = True
-            if error:
-                break
-            song_parts.append(song_title)
-            song_parts.append(song_artist)
-            song_score = row[2*i+1]
-            song_parts.append(song_score)
-
-            songs.append(song_parts)
+        song_parts = []
+        song_title = row[0]
+        song_artist = row[1]
+        song_parts.append(song_title)
+        song_parts.append(song_artist)
+        song_descriptors = str(row[2]).split(",")
+        song_descriptors = [d.strip() for d in song_descriptors if d.strip()]
+        song_parts.append(song_descriptors)
+        songs.append(song_parts)
     return songs
-
-def LP_select_songs(playlistLength):
+    
+def LP_select_songs():
     """ FIRST LP: INCLUSION
     
         Chooses a given number of songs that maximizes similarity via rym descriptors
@@ -103,33 +31,27 @@ def LP_select_songs(playlistLength):
     ## TODO I think it worthwhile to keep happiness score so that we only retain 4s and 5s (can add as a constraint)
 
     # TEST DATA
-    # Format any additional data with <songname>_<artist>_<score>
-    test_data = [("The Spinning Continuous", "The Olivia Tremor Control","psychedelic, male vocalist, time, bittersweet, surreal, afterlife, cryptic, existential, mysterious, progressive, melodic, farewell, introspective, uplifting, bright, dense, abstract, nature, concept album, hazy, atmospheric, playful, hypnotic, maximalist, warm, death, warbly, suite, epic".split(",")),
-                 ("Two-Headed Boy", "Neutral Milk Hotel", "passionate, poetic, cryptic, surreal, death, bittersweet, male vocalist, melodic, acoustic, love, concept album, lo-fi, raw, abstract, sentimental, noisy, history, existential, longing, sexual, melancholic, warm, psychedelic, lonely, nostalgia, grief, family, childhood, regret, literature, obsession, fuzzy, autumn, ageing, dreams, afterlife, domestic, adolescence, escapism, ghosts, macabre, leitmotif, belting, unrequited love, manhood, stream of consciousness, aviation, war, wind, anxious, funereal".split(",")),
-                 ("YAMAPIKARYA!!!", "Zhnoi", "energetic, sampling, uplifting, party, quirky, happy, rhythmic, anime and manga, punchy, female vocalist, internet, chaotic, nostalgia, eclectic, manic, playful, four on the floor, complex, warm, vocal chops, psychedelic, mechanical, bittersweet, passionate, pitched-up vocals, bright, dense, futuristic, noisy, bouncy, aggressive".split(",")),
-                 ("Tusk", "Fleetwood Mac", "eclectic, female vocalist, male vocalist, bittersweet, love, energetic, melodic, mellow, passionate, melancholic, manic, breakup, raw, quirky, lush, longing, cocaine, introspective, sentimental, anxious, dense, romantic, envy, drugs, warm, playful, surreal, existential, hazy, rhythmic, chaotic, bouncy, maximalist ".split(",")),
-                 ("Hazel", "Far Apart", "passionate, longing, raw, melancholic, lo-fi, energetic, male vocalist, melodic, bittersweet, noisy, love, introspective, heavy, lonely, breakup, rhythmic, pessimistic, muffled, crackly, anxious, angular, dense, suicide ".split(",")),
-                 ("half enough", "key vs. locket", "transgender, passionate, female vocalist, love, introspective, energetic, melancholic, bittersweet, cryptic, noisy, poetic, alienation, lonely, raw, sentimental, self-hatred, violence, pessimistic, technical, dense, melodic ".split(","))]
-
-    test_data = [(title, artist, [d.strip() for d in descs if d.strip()]) for title, artist, descs in test_data]
-
+    input_fname = "CSCI-2907 Music Optimization Survey (Responses).xlsx"
+    test_data = read_input1(input_fname)
+    PLAYLIST_LENGTH = 4
+    print(test_data)
+    
     # LP definition
     include = pulp.LpProblem("include", pulp.LpMaximize)
 
     # Creating LP variables
-    ## Song variable
     vars = []
     for var in range(len(test_data)):
-        vars.append(include.add_variable(test_data[var][0]+"$"+test_data[var][1]+"$"+str(test_data[var][2]), cat=pulp.LpBinary))
-    
-    ## Pair of song variables
-    ### Number of shared descriptors
+        vars.append(include.add_variable(str(test_data[var][0])+"$"+str(test_data[var][1])+"$"+str(test_data[var][2]), cat=pulp.LpBinary))
+
+    #each pair of songs... 
     shared_desc = {}
     for i in range(len(test_data)):
         for j in range(i + 1, len(test_data)):
             shared_desc[(i, j)] = len(set(test_data[i][2])&set(test_data[j][2]))
     BigM = max(shared_desc.values())
-    ### Pair variables
+
+    # Now add variable to account for each pair of songs.
     pair_score = {}
     for i in range(len(test_data)):
         for j in range(i + 1, len(test_data)):
@@ -151,9 +73,9 @@ def LP_select_songs(playlistLength):
     include.setObjective(total_score)
 
     # Solves which songs to include from given data and writes playlist to a file
-    #status = include.solve()
-    status = include.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
-    with open(Path(__file__).parent / "included_songs_md.txt", "w") as solution:
+    # status1 = include.solve()
+    status1 = include.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
+    with open(Path(__file__).parent / "included_songs.txt", "w") as solution:
         for var in vars:
             if var.varValue == 1:
                 print(var)
@@ -175,7 +97,7 @@ def LP_order_songs_share2():
 
         Sequences the chosen songs from the inclusion LP to maximize the minimum number of shared descriptors between two consecutive songs.
     """
-    inputs = read_input2(Path(__file__).parent / "included_songs_md.txt")
+    inputs = read_input2(Path(__file__).parent / "included_songs.txt")
 
     # Reformats the descriptors back into lists from LP1
     descriptors = []
