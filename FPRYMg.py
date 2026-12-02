@@ -5,7 +5,7 @@ from pathlib import Path
 def read_input1(in_file):
     df = pd.read_excel(in_file, sheet_name = 2)
 
-    needed_data = df[["Song Name", "Artist", "Genre"]]
+    needed_data = df[["Song Name", "Artist", "Genre", "Score"]]
 
     songs = []
     for row in needed_data.values:
@@ -30,7 +30,7 @@ def LP_select_songs(playlistLength):
     data = read_input1(input_fname)
     PLAYLIST_LENGTH = playlistLength
 
-    data = [(title, artist, [d.strip() for d in descs if d.strip()], score) for title, artist, descs, score in data]
+    data = [(title, artist, genre, score) for title, artist, genre, score in data]
 
     # LP definition
     include = pulp.LpProblem("include", pulp.LpMaximize)
@@ -38,7 +38,7 @@ def LP_select_songs(playlistLength):
     # Creating LP variables
     vars = []
     for var in range(len(data)):
-        vars.append(include.add_variable(f"song_{var}", cat=pulp.LpBinary))
+        vars.append(include.add_variable(data[var][0]+"$"+data[var][1]+"$"+str(data[var][2]), cat=pulp.LpBinary))
 
     # Each pair of songs
     shared_genre = {}
@@ -46,12 +46,7 @@ def LP_select_songs(playlistLength):
         for j in range(i + 1, len(data)):
             shared_genre[(i, j)] = 1 if data[i][2] == data[j][2] else 0
     BIG_M = 1
-    shared_desc = {}
-    for i in range(len(data)):
-        for j in range(i + 1, len(data)):
-            shared_desc[(i, j)] = len(set(data[i][2])&set(data[j][2]))
-    BIG_M_GENRES = max(shared_desc.values())    #### Setting BigM to be largest number of shared genres
-
+    
     # Now add variable to account for each pair of songs
     pair_score = {}
     for i in range(len(data)):
@@ -67,10 +62,7 @@ def LP_select_songs(playlistLength):
         for j in range(i + 1, len(data)):
             include.addConstraint(pair_score[(i, j)] <= shared_genre[(i, j)])
             include.addConstraint(pair_score[(i, j)] <= BIG_M * vars[i])      
-            include.addConstraint(pair_score[(i, j)] <= BIG_M * vars[j])  
-            # include.addConstraint(pair_score[(i, j)] <= shared_desc[(i, j)])
-            # include.addConstraint(pair_score[(i, j)] <= BIG_M_GENRES * vars[i])      
-            # include.addConstraint(pair_score[(i, j)] <= BIG_M_GENRES * vars[j])      
+            include.addConstraint(pair_score[(i, j)] <= BIG_M * vars[j])     
 
     # Setting objective: maximizing the shared genres among each pair of songs
     total_score = pulp.lpSum(pair_score.values())
@@ -80,10 +72,9 @@ def LP_select_songs(playlistLength):
     # status = include.solve()
     status = include.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
     with open(Path(__file__).parent / "included_songs_mg.txt", "w") as solution:
-        for i in range(len(vars)):
-            if vars[i].varValue == 1:
-                print(data[i])
-                solution.write("$".join(data[i]) + "\n")
+        for var in vars:
+            if var.varValue == 1:
+                solution.write(var.name+"\n")
     print("Total Satisfaction: " + str(pulp.value(total_score)))
 
 
@@ -106,7 +97,6 @@ def LP_order_songs_share2():
     # Reformats the genres back into lists from LP1
     genres = []
     for a in range(len(inputs)):
-        #genres.append(set(inputs[a][2].split(","))) TODO
         genres.append(inputs[a][2])
 
     # LP definition
@@ -126,11 +116,6 @@ def LP_order_songs_share2():
 
     # Set BigM to be the largest number of shared genres
     BIG_M = 1
-    BIG_M_GENRES = 0
-    for a in range(len(inputs)):
-        for b in range(len(inputs)):
-            if a != b:
-                BIG_M_GENRES = max(BIG_M_GENRES, len(genres[a] & genres[b])) #Big M on intersection of descriptor lists
 
     # LP constraints and objective
     ## Each song must be chosen exactly once
@@ -159,10 +144,8 @@ def LP_order_songs_share2():
                     sequence.addConstraint(consecutive_pair >= vars[a][x] + vars[b][x+1] - 1)
 
                     # shared = number of shared genres for each pair
-                    # shared = len(genres[a] & genres[b]) TODO
                     shared = 1 if genres[a] == genres[b] else 0
                     # BigM
-                    # sequence.addConstraint(min_average <= shared + BIG_M_GENRES * (1 - consecutive_pair)) TODO
                     sequence.addConstraint(min_average <= shared + BIG_M * (1 - consecutive_pair))
     sequence.setObjective(min_average)
 
@@ -177,5 +160,5 @@ def LP_order_songs_share2():
                     print(f"Position {x + 1}: {'$'.join(inputs[a])}")    # Use x + 1 to move from 0 to 1 index
                     solution.write(f"{inputs[a][0]}${inputs[a][1]}"+"\n")
 
-LP_select_songs(4)
+LP_select_songs(12)
 LP_order_songs_share2()

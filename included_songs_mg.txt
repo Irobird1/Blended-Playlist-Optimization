@@ -1,4 +1,12 @@
-The_Spinning_Continuous$The_Olivia_Tremor_Control$_'Psychedelic_Pop',_'Neo_Psychedelia',_'Psychedelic_Rock',_'Sound_Collage',_'Slacker_Rock',_'Indie_Rock'_
-Two_Headed_Boy$Neutral_Milk_Hotel$_'Slacker_Rock',_'Indie_Folk',_'Indie_Rock',_'Noise_Pop',_'Singer_Songwriter',_'Neo_Psychedelia'_
-Tusk$Fleetwood_Mac$_'Pop_Rock',_'Blues_Rock',_'Soft_Rock',_'British_Blues',_'Psychedelic_Rock',_'Art_Rock'_
-half_enough$key_vs._locket$_'Midwest_Emo',_'Slacker_Rock',_'Indie_Rock'_
+Slow_Dancing_in_a_Burning_Room$John_Mayer$Pop_Rock
+Savior_Complex$Phoebe_Bridgers$Indie_Folk
+Frozen_Pines$Lord_Huron$Indie_Folk
+Sleep_on_the_floor$the_Lumineers$Indie_Folk
+good_4_u$Olivia_Rodrigo$Pop_Rock
+Paul$Big_Thief$Indie_Folk
+Sailor_Song$Gigi_Perez$Indie_Folk
+Over_My_Head$The_Fray$Pop_Rock
+vampire$Olivia_Rodrigo$Pop_Rock
+WILDFLOWER$Billie_Eilish$Indie_Folk
+Two_Headed_Boy$Neutral_Milk_Hotel$Indie_Folk
+Tusk$Fleetwood_Mac$Pop_Rock

@@ -62,8 +62,9 @@ def LP_select_songs(playlistLength):
             include.addConstraint(pair_score[(i, j)] <= BigM * vars[j]) 
 
     # Setting minimum happiness score
-    for song in len(vars):  ## TODO FIX THIS
-        include.addConstraint(float(data[song][3]) * (1 - vars[song]) <= 3)   
+    for song in range(len(vars)):
+        if float(data[song][3]) < 5:
+            include.addConstraint(vars[song] == 0)
 
     # Setting objective: maximizing the shared descriptions among each pair of songs
     total_score = pulp.lpSum(pair_score.values())
@@ -167,5 +168,5 @@ def LP_order_songs_share2():
                     solution.write(f"{inputs[a][0]}${inputs[a][1]}"+"\n")
 
 
-LP_select_songs(4)
+LP_select_songs(12)
 LP_order_songs_share2()
