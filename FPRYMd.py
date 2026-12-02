@@ -4,7 +4,7 @@ from pathlib import Path
 
 def read_input1(in_file):
     df = pd.read_excel(in_file, sheet_name=1)
-    needed_data = df[["Song Name", "Artist", "Descriptors"]]
+    needed_data = df[["Song Name", "Artist", "Descriptors", "Score"]]
     songs = []
     for row in needed_data.values:
         song_parts = []
@@ -15,6 +15,8 @@ def read_input1(in_file):
         song_descriptors = str(row[2]).split(",")
         song_descriptors = [d.strip() for d in song_descriptors if d.strip()]
         song_parts.append(song_descriptors)
+        song_happiness = row[3]
+        song_parts.append(song_happiness)
         songs.append(song_parts)
     return songs
     
@@ -26,47 +28,42 @@ def LP_select_songs(playlistLength):
     input_fname = "CSCI-2907 Music Optimization Survey (Responses).xlsx"
     data = read_input1(input_fname)
     PLAYLIST_LENGTH = playlistLength
-    ## TODO get proper information for songs and then make sure indexing is correct below
-    ## TODO as in make sure that the stuff below, when creating LP variables, properly includes it
-    ## TODO I think it worthwhile to keep happiness score so that we only retain 4s and 5s (can add as a constraint)
-
-    # TEST DATA
-    input_fname = "CSCI-2907 Music Optimization Survey (Responses).xlsx"
-    test_data = read_input1(input_fname)
-    PLAYLIST_LENGTH = 4
-    print(test_data)
     
     # LP definition
     include = pulp.LpProblem("include", pulp.LpMaximize)
 
     # Creating LP variables
     vars = []
-    for var in range(len(test_data)):
-        vars.append(include.add_variable(str(test_data[var][0])+"$"+str(test_data[var][1])+"$"+str(test_data[var][2]), cat=pulp.LpBinary))
+    for var in range(len(data)):
+        vars.append(include.add_variable(str(data[var][0])+"$"+str(data[var][1])+"$"+str(data[var][2]), cat=pulp.LpBinary))
 
     #each pair of songs... 
     shared_desc = {}
-    for i in range(len(test_data)):
-        for j in range(i + 1, len(test_data)):
-            shared_desc[(i, j)] = len(set(test_data[i][2])&set(test_data[j][2]))
+    for i in range(len(data)):
+        for j in range(i + 1, len(data)):
+            shared_desc[(i, j)] = len(set(data[i][2])&set(data[j][2]))
     BigM = max(shared_desc.values())
 
     # Now add variable to account for each pair of songs.
     pair_score = {}
-    for i in range(len(test_data)):
-        for j in range(i + 1, len(test_data)):
+    for i in range(len(data)):
+        for j in range(i + 1, len(data)):
             pair_score[(i, j)] = include.add_variable(f"pair_{i}_{j}", 0)
 
     # Setting max number of songs allowed
     total_songs = pulp.lpSum(vars)
     include.addConstraint(total_songs == PLAYLIST_LENGTH)
 
-    #BigM to add constraints on each pair of songs (i,j)
-    for i in range(len(test_data)):
-        for j in range(i + 1, len(test_data)):
+    # BigM to add constraints on each pair of songs (i,j)
+    for i in range(len(data)):
+        for j in range(i + 1, len(data)):
             include.addConstraint(pair_score[(i, j)] <= shared_desc[(i, j)])
             include.addConstraint(pair_score[(i, j)] <= BigM * vars[i])      
-            include.addConstraint(pair_score[(i, j)] <= BigM * vars[j])      
+            include.addConstraint(pair_score[(i, j)] <= BigM * vars[j]) 
+
+    # Setting minimum happiness score
+    for song in len(vars):  ## TODO FIX THIS
+        include.addConstraint(float(data[song][3]) * (1 - vars[song]) <= 3)   
 
     # Setting objective: maximizing the shared descriptions among each pair of songs
     total_score = pulp.lpSum(pair_score.values())
