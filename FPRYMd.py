@@ -18,7 +18,7 @@ def read_input1(in_file):
         songs.append(song_parts)
     return songs
     
-def LP_select_songs():
+def LP_select_songs(playlistLength):
     """ FIRST LP: INCLUSION
     
         Chooses a given number of songs that maximizes similarity via rym descriptors
