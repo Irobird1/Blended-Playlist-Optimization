@@ -63,7 +63,7 @@ def LP_select_songs():
     # Solves which songs to include from given data and writes playlist to a file
     status1 = include.solve()
     #status1 = include.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
-    with open(Path(__file__).parent / "included_songs.txt", "w") as solution:
+    with open(Path(__file__).parent / "included_songs_mg.txt", "w") as solution:
         for var in vars:
             if var.varValue == 1:
                 print(var)
@@ -85,7 +85,7 @@ def LP_order_songs_share2():
 
         Sequences the chosen songs from the inclusion LP to maximize the minimum number of shared GENRES between two consecutive songs.
     """
-    inputs = read_input2(Path(__file__).parent / "included_songs.txt")
+    inputs = read_input2(Path(__file__).parent / "included_songs_mg.txt")
 
     #reformats the descriptions back into lists from LP1
     descriptors = []

@@ -118,7 +118,7 @@ def LP_select_songs(playlistLength):
     # Solves which songs to include from given data and writes playlist to a file
     #status1 = include.solve()
     status1 = include.solve(pulp.PULP_CBC_CMD())    #### For Jason and Robert
-    with open(Path(__file__).parent / "included_songs.txt", "w") as solution:
+    with open(Path(__file__).parent / "included_songs.txt_base", "w") as solution:
         for var in vars:
             if var.varValue == 1:
                 print(var)
@@ -140,7 +140,7 @@ def LP_order_songs_avg_score(amountOfConsecutive):
     
         Sequences the chosen songs from the inclusion LP to maximize the average between n consecutive songs
     """
-    inputs = read_input2(Path(__file__).parent / "included_songs.txt")
+    inputs = read_input2(Path(__file__).parent / "included_songs_base.txt")
 
     # Number of n consecutive songs you want to optimize the average for
     AMOUNT_OF_CONSECUTIVE = amountOfConsecutive
